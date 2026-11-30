@@ -4,5 +4,12 @@ __pycache__/
 .venv/
 data/warehouse/
 *.parquet
-*.duckdb
+*.duckdb*
 logs/
+data/raw/
+data/captures/
+data/vendor/
+data/registry/
+reports/private/
+*.arrow
+*.sqlite*

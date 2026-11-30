@@ -1,4 +1,4 @@
-"""Append and read the research trial ledger on Linux or WSL."""
+"""Append and read the trial ledger. fcntl locking requires Linux or WSL."""
 
 import csv
 import json
@@ -9,6 +9,8 @@ from typing import get_args
 
 from data.schemas import DataTier
 from engine.acceptance import StrategyResult
+
+MAX_VARIANTS = 10
 
 BASE_COLUMNS = (
     "module", "preregistration", "variant_id", "run_id", "run_at_utc", "data_release",
@@ -64,9 +66,11 @@ class TrialLog:
         with self._path.open("a+", encoding="utf-8", newline="") as stream:
             flock(stream, LOCK_EX)
             stream.seek(0)
+            variants = set()
             for existing in _read(stream):
                 if (existing["module"], existing["hypothesis_id"]) != key:
                     continue
+                variants.add(existing["variant_id"])
                 if existing["preregistration"] != row["preregistration"]:
                     raise ValueError("hypothesis_id already refers to a different preregistration")
                 if all(existing[name] == row[name] for name in ("variant_id", "run_id", "split")):
@@ -74,6 +78,8 @@ class TrialLog:
                 same_variant = existing["variant_id"] == row["variant_id"]
                 if same_variant != (existing["variant_params"] == canonical_params):
                     raise ValueError("variant_id and configuration must have a stable one-to-one mapping")
+            if row["variant_id"] not in variants and len(variants) >= MAX_VARIANTS:
+                raise ValueError(f"A hypothesis can log at most {MAX_VARIANTS} distinct variants")
             csv.DictWriter(stream, fieldnames=TRIAL_COLUMNS, lineterminator="\n").writerow(row)
 
     def count_variants(self, module: str, hypothesis_id: str) -> int:
