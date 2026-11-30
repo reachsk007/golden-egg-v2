@@ -57,6 +57,17 @@ Started: 2026-11-30 · Status: PLAN (nothing scheduled)
 | Unusual options flow (optional, later) | Unusual Whales / Polygon options | $50+/mo | [ ] |
 | Macro/regime | FRED API, VIX from CBOE | Free | [ ] |
 
+### 3a. Free-data-first (decision 2026-11-30)
+
+Build on free sources now; paid vendors are added later as adapters, with no strategy code changes.
+
+1. **Adapter rule.** Every feed sits behind a provider interface (`PriceProvider`, `FilingsProvider`, `TrialsProvider`, `CalendarProvider`, `MacroProvider`) that returns one internal schema keyed by a stable internal `security_id`. Strategy, engine and report code never import a vendor library. Adding Sharadar/Norgate/Polygon = one new adapter + its tests.
+2. **Free now, full quality:** SEC EDGAR, ClinicalTrials.gov, openFDA/FDA calendars, FINRA short interest, FRED, Cboe VIX, ARK daily trades, Nasdaq IPO/earnings calendars, crypto exchange APIs.
+3. **Free now, degraded:** prices from yfinance (Stooq as cross-check). No delisted history → survivorship bias. Mitigation: build the security master from EDGAR (`company_tickers`, Form 25 delistings, CIK history) and point-in-time S&P membership (fja05680/sp500), so delisted names are *known and counted* even without prices.
+4. **Labelling.** Every backtest records its data tier: `FREE_SURVIVOR_BIASED` or `PAID_POINT_IN_TIME`. A `FREE_SURVIVOR_BIASED` result can rank ideas and kill bad ones, but **cannot pass the acceptance bar or enter paper trading**. Strategies that look good on free data are re-run on paid data before any keep decision.
+5. **When to buy:** at the start of P3, once module 1 has a pre-registered spec. Buy only the datasets that spec needs (likely Sharadar Core US Equities prices + delisted + tickers).
+6. **Capture runs in GitHub Actions** (free for private repos within monthly minutes). Raw captures go to object storage, not git — proposal: Cloudflare R2 free tier (10 GB), synced nightly to the laptop. Sunny approves the storage choice in P0.
+
 **Start the clock on day 1:** anything without free history (trial-registry changes, PDUFA calendars, ARK trades, news timestamps) must be archived daily from now — it becomes your proprietary point-in-time dataset.
 
 ## 4. Strategy modules (build in this order; one at a time)
