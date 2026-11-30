@@ -97,7 +97,12 @@ def _check(name, observed, threshold, predicate, *required) -> Criterion:
 
 
 def check_acceptance(result: StrategyResult) -> AcceptanceReport:
-    """Assess every criterion. Free data always yields INELIGIBLE."""
+    """Assess every criterion. Free data always yields INELIGIBLE.
+
+    Measure edges as positive t-statistics, including short strategies whose
+    profitable short returns are positive. With a positive validation t,
+    same-sign therefore requires discovery_t > 0.
+    """
     r = result
     cost_floor = COST_BPS_MIN[r.cap_bucket]
     criteria = (

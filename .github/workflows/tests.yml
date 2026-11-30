@@ -12,6 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check append-only trial log
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check_trials_append_only.py "$BASE_REF"
+      - name: Check repository file policy
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check_file_policy.py "$BASE_REF"
       - uses: astral-sh/setup-uv@v7
       - run: ./scripts/setup.sh
       - run: uv run --locked pytest

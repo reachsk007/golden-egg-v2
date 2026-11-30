@@ -76,3 +76,18 @@ def test_variant_configurations_cannot_be_relabelled(ledger):
         log.append({**row, "variant_id": "v2"})
     with pytest.raises(ValueError, match="one-to-one"):
         log.append({**row, "run_id": "run-2", "variant_params": '{"days": 60}'})
+
+
+def test_variant_cap_allows_reruns_and_applies_per_hypothesis(ledger):
+    log, row = ledger
+    for number in range(10):
+        log.append({**row, "variant_id": f"v{number}", "variant_params": f'{{"days": {number}}}'})
+    eleventh = {**row, "variant_id": "v10", "variant_params": '{"days": 10}'}
+    with pytest.raises(ValueError, match="10"):
+        log.append(eleventh)
+    log.append({**row, "variant_id": "v0", "variant_params": '{"days": 0}', "run_id": "rerun"})
+    log.append({**row, "variant_id": "v0", "variant_params": '{"days": 0}', "split": "discovery"})
+    log.append({**eleventh, "hypothesis_id": "h2"})
+    assert log.count_variants("cross", "h1") == 10
+    assert log.count_variants("cross", "h2") == 1
+    assert len(log.read()) == 13
