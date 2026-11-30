@@ -1,0 +1,44 @@
+{
+  "common": {
+    "source": "synthetic",
+    "event_time_utc": "2025-05-15T20:00:00Z",
+    "published_utc": "2025-05-15T20:05:00Z",
+    "first_observed_utc": "2025-05-15T20:10:00Z",
+    "capture_id": "fixture-1",
+    "data_tier": "FREE_SURVIVOR_BIASED"
+  },
+  "DailyBar": [{
+    "security_id": "security-1", "session_date": "2025-05-15",
+    "open": 100, "high": 105, "low": 99, "close": 104,
+    "volume": 500000, "adj_factor": 1.0, "currency": "USD"
+  }],
+  "Filing": [{
+    "cik": "0000000001", "accession": "original-13f", "form_type": "13F-HR",
+    "accepted_utc": "2025-05-15T20:05:00Z", "period_of_report": "2025-03-31",
+    "is_amendment": false, "url": "https://example.test/13f"
+  }, {
+    "cik": "0000000001", "accession": "amended-13f", "form_type": "13F-HR/A",
+    "accepted_utc": "2025-05-16T14:00:00Z", "period_of_report": "2025-03-31",
+    "published_utc": "2025-05-16T14:00:00Z", "first_observed_utc": "2025-05-16T14:01:00Z",
+    "is_amendment": true, "url": "https://example.test/13f-a"
+  }, {
+    "cik": "0000000001", "accession": "after-close-8k", "form_type": "8-K",
+    "accepted_utc": "2025-05-15T21:10:00Z", "period_of_report": "2025-05-15",
+    "published_utc": "2025-05-15T21:10:00Z", "first_observed_utc": "2025-05-15T21:12:00Z",
+    "is_amendment": false, "url": "https://example.test/8k"
+  }],
+  "TrialSnapshot": [{
+    "nct_id": "NCT00000001", "sponsor": "Fixture Sponsor", "phase": "PHASE3",
+    "status": "RECRUITING", "primary_completion_date": "2025-12-01",
+    "last_update_posted": null, "payload_checksum": "synthetic-checksum",
+    "published_utc": null
+  }],
+  "CalendarEvent": [{
+    "event_type": "PDUFA", "security_id": "security-1", "event_date": "2025-10-01",
+    "date_precision": "month", "source_url": "https://example.test/calendar"
+  }],
+  "MacroObservation": [{
+    "series_id": "FIXTURE", "observation_date": "2025-05-01",
+    "value": 2.5, "vintage_date": "2025-05-15", "data_tier": "PAID_POINT_IN_TIME"
+  }]
+}
