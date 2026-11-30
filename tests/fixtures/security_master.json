@@ -1,0 +1,15 @@
+{
+  "ids": {
+    "original": "3c361745-8bc6-4aa2-89c2-4da6f0f50de4",
+    "reused": "6b858989-c77e-4dd0-9657-e7ab08963af9"
+  },
+  "ticker_history": [
+    {"listing": "original", "ticker": "OLD", "exchange": "NASDAQ", "valid_from": "2020-01-02", "valid_to": "2022-06-09"},
+    {"listing": "original", "ticker": "NEW", "exchange": "NASDAQ", "valid_from": "2022-06-09", "valid_to": "2023-01-03"},
+    {"listing": "original", "ticker": "NEW", "exchange": "NYSE", "valid_from": "2023-01-03", "valid_to": "2024-07-01"},
+    {"listing": "reused", "ticker": "OLD", "exchange": "NYSE", "valid_from": "2023-06-01"}
+  ],
+  "membership": {"index": "SP500", "valid_from": "2020-01-02", "valid_to": "2024-07-01"},
+  "delisting": {"event_type": "DELISTING", "effective_date": "2024-07-01", "delisting_reason": "STOCK_ACQUISITION", "last_tradable_session": "2024-06-28"},
+  "external_ids": {"SHARADAR_PERMATICKER": "12345", "NORGATE_ASSET_ID": "56789"}
+}
