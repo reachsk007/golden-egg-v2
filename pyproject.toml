@@ -1,0 +1,24 @@
+[project]
+name = "golden-egg-v2"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "duckdb",
+    "hmmlearn",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "plotly",
+    "polars",
+    "pyarrow",
+    "scikit-learn",
+    "scipy",
+    "statsmodels",
+    "vectorbt",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
