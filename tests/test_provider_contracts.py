@@ -114,3 +114,56 @@ def test_common_schema_validation(records, schema):
 def test_provider_specific_field_types(records, schema, field, value):
     with pytest.raises(TypeError, match=field):
         replace(records[schema][0], **{field: value})
+
+
+@pytest.mark.parametrize("schema,provider_type,method,record_date,filters", [
+    (*PROVIDERS[0], {"security_ids": "security_id"}),
+    (*PROVIDERS[1], {"ciks": "cik", "form_types": "form_type"}),
+    (*PROVIDERS[2], {"nct_ids": "nct_id"}),
+    (*PROVIDERS[3], {"event_types": "event_type", "security_ids": "security_id"}),
+    (*PROVIDERS[4], {"series_ids": "series_id"}),
+])
+def test_provider_selection_filters(records, schema, provider_type, method, record_date, filters):
+    row = records[schema][0]
+    cutoff = row.available_utc
+    alternatives = {"form_type": "8-K", "event_type": "ADCOM"}
+    other_rows = [
+        replace(row, **{field: alternatives.get(field, "other")})
+        for field in filters.values()
+    ]
+    future = replace(row, published_utc=cutoff + timedelta(seconds=1))
+    fetch = getattr(provider_type([row, *other_rows, future]), method)
+
+    def query(**selection):
+        return fetch(record_date, record_date, as_of_utc=cutoff, **selection)
+
+    assert query() == (row, *other_rows)
+    for name, field in filters.items():
+        assert query(**{name: None}) == (row, *other_rows)
+        assert query(**{name: []}) == ()
+        assert query(**{name: [getattr(row, field)]}) == (
+            row, *(other for other in other_rows if getattr(other, field) == getattr(row, field))
+        )
+    assert query(**{name: {getattr(row, field)} for name, field in filters.items()}) == (row,)
+
+
+@pytest.mark.parametrize(("changes", "message"), [
+    ({"open": 0}, "prices must be positive"),
+    ({"high": 0}, "prices must be positive"),
+    ({"low": 0}, "prices must be positive"),
+    ({"close": -1}, "prices must be positive"),
+    ({"low": 101}, "low must be at or below open and close"),
+    ({"high": 103}, "high must be at or above open and close"),
+    ({"low": 110}, "low must be at or below high"),
+    ({"volume": -100}, "volume must be nonnegative"),
+    ({"adj_factor": 0}, "adj_factor must be positive"),
+])
+def test_invalid_daily_bar(records, changes, message):
+    with pytest.raises(ValueError, match=message):
+        replace(records[DailyBar][0], **changes)
+
+
+def test_flat_bar_with_zero_volume(records):
+    row = replace(records[DailyBar][0], open=1, high=1, low=1, close=1, volume=0)
+    assert row.low == row.high == 1
+    assert row.volume == 0

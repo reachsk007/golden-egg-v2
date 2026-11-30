@@ -71,6 +71,21 @@ class DailyBar(Record):
     adj_factor: float
     currency: str
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if min(self.open, self.high, self.low, self.close) <= 0:
+            raise ValueError("prices must be positive")
+        if self.low > self.high:
+            raise ValueError("low must be at or below high")
+        if self.low > min(self.open, self.close):
+            raise ValueError("low must be at or below open and close")
+        if self.high < max(self.open, self.close):
+            raise ValueError("high must be at or above open and close")
+        if self.volume < 0:
+            raise ValueError("volume must be nonnegative")
+        if self.adj_factor <= 0:
+            raise ValueError("adj_factor must be positive")
+
 
 @dataclass(frozen=True, kw_only=True)
 class Filing(Record):
@@ -90,6 +105,8 @@ class Filing(Record):
 
 @dataclass(frozen=True, kw_only=True)
 class TrialSnapshot(Record):
+    """A registry snapshot whose event_time_utc is the capture time."""
+
     security_id: str | None = None
     nct_id: str
     sponsor: str
@@ -102,6 +119,8 @@ class TrialSnapshot(Record):
 
 @dataclass(frozen=True, kw_only=True)
 class CalendarEvent(Record):
+    """Use the first day of the period for month or quarter event dates."""
+
     security_id: str | None
     event_type: EventType
     event_date: date
