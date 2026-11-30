@@ -18,4 +18,4 @@
 Public repo, auto-merge allowed, head branches auto-deleted, `main` ruleset (PR required, `tests` check required), secret scanning and push protection on.
 
 ## Nothing is scheduled
-No capture jobs, no scheduled workflows, no cloud tasks. Old systems were paused 2026-11-27 (see the session notes).
+No capture jobs, no scheduled workflows and no cloud tasks exist for this repo. The old systems (golden-cross cloud task, golden-egg bio scanner Actions workflow, Codex daily audit and Sunday retro) were to be stopped by Sunny on 2026-11-27; that is not confirmed here.
